@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: consistly-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: consistly
+      POSTGRES_PASSWORD: consistly
+      POSTGRES_DB: consistly
+    ports:
+      # Host port 5433 to avoid clashing with a native Postgres on 5432.
+      - "5433:5432"
+    volumes:
+      - consistly_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U consistly -d consistly"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  consistly_pgdata:
